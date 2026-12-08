@@ -135,6 +135,7 @@ const ShelfApp = (props: ShelfAppProps) => {
 	const handleBoardEditorDelete = async () => {
 		if (!editor?.board) return
 		await api.deleteBoard(editor.board.id)
+		if (board === editor.board.id) setBoard(null)
 		setEditor(null)
 	}
 
