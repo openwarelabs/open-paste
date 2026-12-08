@@ -24,6 +24,7 @@ not affiliated with any of them.
   Shift to paste without formatting.
 - **Finds things fast**: type to search across everything, or narrow it down with
   `is:image`, `is:link`, `is:code`, `is:color`, `is:file` and `app:slack`.
+  Add a leading minus to leave things out: `-is:image`, `-app:slack` or `-draft`.
 - **Pinboards**: save snippets, replies and brand colors to named, colored boards. Pinned items
   are never cleaned up automatically.
 - **Edit before pasting**: open any card, fix the text, give it a name.
