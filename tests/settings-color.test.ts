@@ -19,6 +19,34 @@ describe('sanitizeSettings', () => {
 		const s = sanitizeSettings({ historyLimit: 500, paused: true, shortcut: 'Alt+Space' })
 		expect(s).toMatchObject({ historyLimit: 500, paused: true, shortcut: 'Alt+Space' })
 	})
+	it('deduplicates ignored apps without changing the first spelling or order', () => {
+		const s = sanitizeSettings({
+			ignoredApps: [
+				...DEFAULT_SETTINGS.ignoredApps,
+				'bitwarden',
+				' BITWARDEN ',
+				' Custom App ',
+				'custom app',
+				'Other App',
+				'CUSTOM APP',
+				3,
+				'',
+				' ',
+				'x'.repeat(121)
+			]
+		})
+		expect(s.ignoredApps).toEqual([...DEFAULT_SETTINGS.ignoredApps, 'Custom App', 'Other App'])
+		expect(sanitizeSettings({ ignoredApps: ['bitwarden', 'Bitwarden'] }).ignoredApps).toEqual([
+			'bitwarden'
+		])
+	})
+	it('limits ignored apps after removing case-insensitive duplicates', () => {
+		const apps = Array.from({ length: 201 }, (_, i) => `App ${i}`)
+		const s = sanitizeSettings({
+			ignoredApps: apps.flatMap((app) => [app, app.toUpperCase()])
+		})
+		expect(s.ignoredApps).toEqual(apps.slice(0, 200))
+	})
 })
 
 describe('isIgnoredApp', () => {

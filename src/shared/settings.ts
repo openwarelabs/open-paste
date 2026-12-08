@@ -64,15 +64,20 @@ export function sanitizeSettings(input: unknown, base: Settings = DEFAULT_SETTIN
 		typeof raw.shortcut === 'string' && /^[\w+\-=[\];',./\\`]{1,64}$/.test(raw.shortcut)
 			? raw.shortcut
 			: base.shortcut
+	const seenApps = new Set<string>()
 	const ignoredApps = Array.isArray(raw.ignoredApps)
-		? [
-				...new Set(
-					raw.ignoredApps
-						.filter((a): a is string => typeof a === 'string')
-						.map((a) => a.trim())
-						.filter((a) => a.length > 0 && a.length <= 120)
-				)
-			].slice(0, 200)
+		? raw.ignoredApps
+				.filter((a): a is string => typeof a === 'string')
+				.map((a) => a.trim())
+				.filter((a) => a.length > 0 && a.length <= 120)
+				.filter((a) => {
+					const key = a.toLowerCase()
+					if (seenApps.has(key)) return false
+					seenApps.add(key)
+
+					return true
+				})
+				.slice(0, 200)
 		: base.ignoredApps
 
 	return {
