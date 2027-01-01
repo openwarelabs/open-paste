@@ -148,6 +148,21 @@ const PC_NAMES: Record<string, string> = {
 	Right: '→'
 }
 
+const NUMPAD_SYMBOLS: Record<string, string> = {
+	numadd: '+',
+	numsub: '-',
+	nummult: '*',
+	numdiv: '/',
+	numdec: '.'
+}
+
+function keyLabel(key: string): string {
+	if (/^num[0-9]$/.test(key)) return `Num ${key.slice(3)}`
+	if (NUMPAD_SYMBOLS[key]) return `Num ${NUMPAD_SYMBOLS[key]}`
+
+	return key.length === 1 ? key.toUpperCase() : key
+}
+
 /** Formats an accelerator for display: `⇧⌘V` on macOS, `Ctrl+Shift+V` elsewhere. */
 export function formatAccelerator(accelerator: string, platform: Platform): string {
 	if (!accelerator) return ''
@@ -155,13 +170,13 @@ export function formatAccelerator(accelerator: string, platform: Platform): stri
 	if (platform === 'darwin') {
 		// macOS convention orders modifiers ⌃⌥⇧⌘.
 		const order = ['⌃', '⌥', '⇧', '⌘']
-		const mapped = parts.map((p) => MAC_SYMBOLS[p] ?? p.toUpperCase())
+		const mapped = parts.map((p) => MAC_SYMBOLS[p] ?? keyLabel(p))
 		const mods = mapped.slice(0, -1).sort((a, b) => order.indexOf(a) - order.indexOf(b))
 
 		return [...mods, mapped[mapped.length - 1]].join('')
 	}
 
-	return parts.map((p) => PC_NAMES[p] ?? (p.length === 1 ? p.toUpperCase() : p)).join('+')
+	return parts.map((p) => PC_NAMES[p] ?? keyLabel(p)).join('+')
 }
 
 /** The modifier symbol used for in-app shortcuts (⌘ or Ctrl). */
